@@ -14,6 +14,7 @@
  */
 
 #include "command_line.h"
+#include "parse_keep_int.h"
 #include "profiler_service.grpc.pb.h"
 #include "google/protobuf/text_format.h"
 
@@ -114,7 +115,11 @@ std::unique_ptr<CreateSessionRequest> MakeCreateRequest(const std::string& confi
     printf("--------------------------------\n");
     printf("keepSecond: %s,\noutputFileName: %s\n", keepSecond.c_str(), outputFileName.c_str());
     if (!keepSecond.empty()) {
-        int ks = std::stoi(keepSecond);
+        int32_t ks = 0;
+        if (!ParseKeepInt32(keepSecond, ks)) {
+            printf("keepSecond parse FAILED!\n");
+            return nullptr;
+        }
         if (ks > 0) {
             sessionConfig->set_sample_duration(ks * MS_PER_S);
         }
